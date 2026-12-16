@@ -6,7 +6,8 @@
   "mixins": [
     "BlockStateParserMixin", "BottleItemMixin", "CraftingMenuMixin", "EntityMixin", "ItemParserMixin",
     "MobCategoryMixin", "NullbusConstantsMixin", "PistonMovingBlockEntityMixin", "PlayerMixin",
-    "ServerGamePacketListenerImplMixin", "ThrownEnderpearlMixin", "compat.sable.SubLevelEntityCollisionMixin"
+    "PotionBrewingMixin", "ServerGamePacketListenerImplMixin", "ThrownEnderpearlMixin",
+    "compat.sable.SubLevelEntityCollisionMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin", "client.AdvancementTabMixin", "client.ClientPacketListenerMixin",

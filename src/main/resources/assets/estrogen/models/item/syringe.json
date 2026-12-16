@@ -34,6 +34,41 @@
 				"estrogen:fullness": 1.0
 			},
 			"model": "estrogen:item/syringe_full"
+		},
+		{
+			"predicate": {
+				"estrogen:fluid": 1.0,
+				"estrogen:fullness": 0.2
+			},
+			"model": "estrogen:item/syringe_testosterone_1"
+		},
+		{
+			"predicate": {
+				"estrogen:fluid": 1.0,
+				"estrogen:fullness": 0.4
+			},
+			"model": "estrogen:item/syringe_testosterone_2"
+		},
+		{
+			"predicate": {
+				"estrogen:fluid": 1.0,
+				"estrogen:fullness": 0.6
+			},
+			"model": "estrogen:item/syringe_testosterone_3"
+		},
+		{
+			"predicate": {
+				"estrogen:fluid": 1.0,
+				"estrogen:fullness": 0.8
+			},
+			"model": "estrogen:item/syringe_testosterone_4"
+		},
+		{
+			"predicate": {
+				"estrogen:fluid": 1.0,
+				"estrogen:fullness": 1.0
+			},
+			"model": "estrogen:item/syringe_testosterone_full"
 		}
 	]
 }

@@ -47,6 +47,8 @@ class EstrogenBlockTags(
             .add(EstrogenBlocks.HorseUrineCauldron.get())
             .add(EstrogenBlocks.FiltratedHorseUrineCauldron.get())
             .add(EstrogenBlocks.LiquidEstrogenCauldron.get())
+            .add(EstrogenBlocks.TestosteroneMixtureCauldron.get())
+            .add(EstrogenBlocks.GenderFluidCauldron.get())
         getOrCreateTagBuilder(EstrogenTags.Blocks.RELOCATION_NOT_SUPPORTED)
             .add(EstrogenBlocks.Memorial.get())
     }

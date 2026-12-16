@@ -32,31 +32,53 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.material.Fluid
 
 class SyringeItem(properties: Properties) : Item(properties), FluidProvider.Item {
     override fun getFluids(stack: ItemStack, context: ItemContext): CommonStorage<FluidResource> {
         return SimpleFluidStorage(context, EstrogenComponents.FluidComponent, 1, (FluidAmounts.BUCKET / 1000) * EstrogenServerConfig.Syringe.capacity)
-            .filter(0) { it.isOf(EstrogenFluids.LiquidEstrogen.get()) }
+            .filter(0) { it.isOf(EstrogenFluids.LiquidEstrogen.get()) || it.isOf(EstrogenFluids.TestosteroneMixture.get()) }
+    }
+
+    private fun storedFluidResource(stack: ItemStack): FluidResource? {
+        val fluidStorage = FluidApi.ITEM.find(stack, ModifyOnlyContext(stack))?.get(0) ?: return null
+        if (fluidStorage.amount <= 0L) return null
+        return fluidStorage.contents.resource()
+    }
+
+    fun isTestosterone(stack: ItemStack): Boolean {
+        return storedFluidResource(stack)?.isOf(EstrogenFluids.TestosteroneMixture.get()) == true
     }
 
     override fun onUseTick(level: Level, entity: LivingEntity, stack: ItemStack, remainingUseDuration: Int) {
-        val effect = entity.getEffect(EstrogenEffects.Estrogen.holder()) ?: return
+        val stored = storedFluidResource(stack) ?: return
+        val isTesto = stored.isOf(EstrogenFluids.TestosteroneMixture.get())
+        val targetFluid = if (isTesto) EstrogenFluids.TestosteroneMixture.source else EstrogenFluids.LiquidEstrogen.source
+        val targetEffect = if (isTesto) EstrogenEffects.Testosterone.holder() else EstrogenEffects.Estrogen.holder()
+        val effect = entity.getEffect(targetEffect)
         if (level.gameTime % 5 == 0L) hurt(entity)
         if (entity !is Player) return
         val extracted = FluidApi.ITEM.find(stack, PlayerContext.ofHand(entity, entity.usedItemHand))?.get(0)?.extract(
-            FluidResource.of(EstrogenFluids.LiquidEstrogen.source),
+            FluidResource.of(targetFluid),
             FluidAmounts.BUCKET / 1000,
             false
         )
         if (extracted != null && extracted != 0L) {
-            entity.addEffect(MobEffectInstance(
-                effect.effect,
-                effect.duration + EstrogenServerConfig.Syringe.effectIncreaseAmount,
-                effect.amplifier,
-                effect.isAmbient,
-                effect.isVisible,
-                effect.showIcon()
-            ))
+            if (effect != null) {
+                entity.addEffect(MobEffectInstance(
+                    effect.effect,
+                    effect.duration + EstrogenServerConfig.Syringe.effectIncreaseAmount,
+                    effect.amplifier,
+                    effect.isAmbient,
+                    effect.isVisible,
+                    effect.showIcon()
+                ))
+            } else {
+                entity.addEffect(MobEffectInstance(
+                    targetEffect,
+                    EstrogenServerConfig.Syringe.effectIncreaseAmount
+                ))
+            }
         }
     }
 
@@ -92,12 +114,13 @@ class SyringeItem(properties: Properties) : Item(properties), FluidProvider.Item
 
     override fun getUseDuration(stack: ItemStack, entity: LivingEntity): Int = 720000
 
-    fun getFullStack(): ItemStack {
+    @JvmOverloads
+    fun getFullStack(fluid: Fluid = EstrogenFluids.LiquidEstrogen.source): ItemStack {
         val stack = this.defaultInstance
         val context = IsolatedSlotContext(stack)
         FluidApi.ITEM.find(stack, context).let { storage ->
             storage?.insert(
-                FluidResource.of(EstrogenFluids.LiquidEstrogen.source),
+                FluidResource.of(fluid),
                 (FluidAmounts.BUCKET / 1000) * EstrogenServerConfig.Syringe.capacity,
                 false
             )
@@ -105,12 +128,13 @@ class SyringeItem(properties: Properties) : Item(properties), FluidProvider.Item
         return context.resource.toStack()
     }
 
-    fun getOneBucketStack(): ItemStack {
+    @JvmOverloads
+    fun getOneBucketStack(fluid: Fluid = EstrogenFluids.LiquidEstrogen.source): ItemStack {
         val stack = this.defaultInstance
         val context = IsolatedSlotContext(stack)
         FluidApi.ITEM.find(stack, context).let { storage ->
             storage?.insert(
-                FluidResource.of(EstrogenFluids.LiquidEstrogen.source),
+                FluidResource.of(fluid),
                 FluidAmounts.BUCKET,
                 false
             )
@@ -130,17 +154,20 @@ class SyringeItem(properties: Properties) : Item(properties), FluidProvider.Item
         if (fluidStorage != null) {
             val amount = FluidAmounts.toMillibuckets(fluidStorage.amount)
             val amountCapacity = FluidAmounts.toMillibuckets(fluidStorage.getLimit(fluidStorage.contents.resource()))
-            val fluidString: String? = Component.translatable("fluid_type.estrogen.liquid_estrogen").string
+            val text = if (fluidStorage.amount <= 0L) {
+                String.format("%smb / %smb", amount, amountCapacity)
+            } else {
+                val fluidKey = if (isTestosterone(stack)) {
+                    "fluid_type.estrogen.testosterone_mixture"
+                } else {
+                    "fluid_type.estrogen.liquid_estrogen"
+                }
+                val fluidString: String? = Component.translatable(fluidKey).string
+                String.format("%s: %smb / %smb", fluidString, amount, amountCapacity)
+            }
             tooltipComponents.add(Component.literal(" "))
             tooltipComponents.add(
-                Component.literal(
-                    String.format(
-                        "%s: %smb / %smb",
-                        fluidString,
-                        amount,
-                        amountCapacity
-                    )
-                ).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY))
+                Component.literal(text).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY))
             )
             tooltipComponents.add(Component.literal(" "))
         }
@@ -164,5 +191,7 @@ class SyringeItem(properties: Properties) : Item(properties), FluidProvider.Item
         }
     }
 
-    override fun getBarColor(stack: ItemStack): Int = EstrogenColors.ESTROGEN_PATCHES_BAR.toInt()
+    override fun getBarColor(stack: ItemStack): Int =
+        if (isTestosterone(stack)) EstrogenColors.TESTOSTERONE_MIXTURE.toInt()
+        else EstrogenColors.ESTROGEN_PATCHES_BAR.toInt()
 }

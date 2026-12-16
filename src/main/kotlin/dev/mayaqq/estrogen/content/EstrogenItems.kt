@@ -190,6 +190,10 @@ object EstrogenItems : Registrar<Item> by Registrar(MOD_ID, Registries.ITEM) {
             val logme = (sign(amount.toDouble()).toFloat() * ((amount / quarter) + 1)) / 5
             return@textureProperty logme
         }
+        textureProperty(id("fluid")) { stack, _, _, _ ->
+            val item = stack.item as SyringeItem
+            return@textureProperty if (item.isTestosterone(stack)) 1.0f else 0.0f
+        }
         onRegister {
             it.registerExtension(CustomArmAnimation(::SyringeAnimation))
         }

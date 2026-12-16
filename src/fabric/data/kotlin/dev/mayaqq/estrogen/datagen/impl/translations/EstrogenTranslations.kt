@@ -23,6 +23,11 @@ class EstrogenTranslations(output: FabricDataOutput, lookup: CompletableFuture<H
             EstrogenEffects.Dreaming.value?.descriptionId + ".description",
             "Triggers when sleeping near Dormant Dream Blocks without a Dreamcatcher nearby"
         )
+        tb.add(EstrogenEffects.Testosterone.value, "Testosterone")
+        tb.add(
+            EstrogenEffects.Testosterone.value?.descriptionId + ".description",
+            "Increases attack damage and removes Girl Power"
+        )
 
         // Controls
         tb.add("category.estrogen", "Estrogen")
@@ -39,6 +44,7 @@ class EstrogenTranslations(output: FabricDataOutput, lookup: CompletableFuture<H
         tb.add(EstrogenItems.HorseUrineBottle.value, "Horse Urine Bottle")
         tb.add(EstrogenItems.TestosteroneChunk.value, "Testosterone Chunk")
         tb.add(EstrogenItems.TestosteronePowder.value, "Testosterone Powder")
+        tb.add(EstrogenItems.Syringe.value, "Syringe")
         tb.add(EstrogenItems.ColonThree.value, ":3")
         tb.add(EstrogenItems.DreamBottle, "Bottle of Dreams")
         tb.add(EstrogenItems.MothFuzz.value, "Moth Fuzz")
@@ -54,6 +60,10 @@ class EstrogenTranslations(output: FabricDataOutput, lookup: CompletableFuture<H
         tb.add("item.minecraft.potion.effect.estrogen", "Potion of Girl Power")
         tb.add("item.minecraft.splash_potion.effect.estrogen", "Splash Potion of Girl Power")
         tb.add("item.minecraft.lingering_potion.effect.estrogen", "Lingering Potion of Girl Power")
+        tb.add("item.minecraft.tipped_arrow.effect.testosterone", "Arrow of Testosterone")
+        tb.add("item.minecraft.potion.effect.testosterone", "Potion of Testosterone")
+        tb.add("item.minecraft.splash_potion.effect.testosterone", "Splash Potion of Testosterone")
+        tb.add("item.minecraft.lingering_potion.effect.testosterone", "Lingering Potion of Testosterone")
         // Buckets
         tb.add(EstrogenFluids.LiquidEstrogen.bucket, "Bucket of Liquid Estrogen")
         tb.add(EstrogenFluids.HorseUrine.bucket, "Bucket of Horse Urine")
@@ -150,6 +160,8 @@ class EstrogenTranslations(output: FabricDataOutput, lookup: CompletableFuture<H
         tb.add(EstrogenBlocks.LiquidEstrogenCauldron.value!!, "Liquid Estrogen Cauldron")
         tb.add(EstrogenBlocks.FiltratedHorseUrineCauldron.value!!, "Filtrated Horse Urine Cauldron")
         tb.add(EstrogenBlocks.HorseUrineCauldron.value!!, "Horse Urine Cauldron")
+        tb.add(EstrogenBlocks.TestosteroneMixtureCauldron.value!!, "Testosterone Mixture Cauldron")
+        tb.add(EstrogenBlocks.GenderFluidCauldron.value!!, "Gender Fluid Cauldron")
 
         // Fluids
         tb.add("fluid_type.estrogen.liquid_estrogen", "Liquid Estrogen")
@@ -206,6 +218,8 @@ class EstrogenTranslations(output: FabricDataOutput, lookup: CompletableFuture<H
         tb.add("estrogen.recipe.liquid_estrogen_cauldron", "Cauldron Shaking")
         tb.add("estrogen.recipe.liquid_estrogen_cauldron.tooltip", "Repeat")
         tb.add("estrogen.recipe.cauldron_interaction", "Cauldron Interaction")
+        tb.add("estrogen.recipe.cauldron_interaction.heat_label", "Heat:")
+        tb.add("estrogen.recipe.cauldron_interaction.heat", "Cauldron must be over Magma Block, Lava, or a lit Campfire (3x Testosterone Chunk = 1 Bucket)")
         tb.add("estrogen.recipe.sponging", "Sponging")
 
         tb.add("estrogen.recipe.common.disabled", "A Module disables this Recipe")

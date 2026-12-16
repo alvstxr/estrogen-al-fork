@@ -10,4 +10,5 @@ import net.minecraft.world.item.alchemy.Potion
 
 object EstrogenPotions : Registrar<Potion> by Registrar(MOD_ID, Registries.POTION) {
     val EstrogenPotion = entry("estrogen_potion", {Potion("estrogen", MobEffectInstance(EstrogenEffects.Estrogen.holder, 12000))}) {}
+    val TestosteronePotion = entry("testosterone_potion", {Potion("testosterone", MobEffectInstance(EstrogenEffects.Testosterone.holder, 12000))}) {}
 }

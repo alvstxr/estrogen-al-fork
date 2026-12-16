@@ -5,6 +5,7 @@ import invoke.kitty.kritter.utils.color.*
 object EstrogenColors {
     val MOLTEN_SLIME = rgba(144, 238, 144, 255)
     val TESTOSTERONE_MIXTURE = rgba(232, 212, 170, 255)
+    val LIQUID_ESTROGEN = rgba(104, 164, 161, 255)
     val FILTRATED_HORSE_URINE = rgba(225, 225, 20, 255)
     val HORSE_URINE = rgba(140, 139, 5, 255)
     val MOLTEN_AMETHYST = rgba(174, 122, 253, 255)

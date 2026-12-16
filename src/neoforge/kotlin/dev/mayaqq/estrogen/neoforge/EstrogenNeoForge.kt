@@ -44,6 +44,8 @@ object EstrogenNeoForge {
     fun registerCauldrons(event: RegisterCauldronFluidContentEvent) {
         val fluidMap = mapOf(
             EstrogenBlocks.LiquidEstrogenCauldron to EstrogenFluids.LiquidEstrogen,
+            EstrogenBlocks.TestosteroneMixtureCauldron to EstrogenFluids.TestosteroneMixture,
+            EstrogenBlocks.GenderFluidCauldron to EstrogenFluids.GenderFluid,
             EstrogenBlocks.FiltratedHorseUrineCauldron to EstrogenFluids.FiltratedHorseUrine,
             EstrogenBlocks.HorseUrineCauldron to EstrogenFluids.HorseUrine
         )

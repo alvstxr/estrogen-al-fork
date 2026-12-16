@@ -17,6 +17,7 @@ import dev.mayaqq.estrogen.content.blocks.DreamBlock
 import dev.mayaqq.estrogen.content.effects.EstrogenEffect
 import dev.mayaqq.estrogen.content.enchantments.UwuCurseEnchantmentEvents
 import dev.mayaqq.estrogen.content.recipes.EntityInteractionRecipeEvents
+import dev.mayaqq.estrogen.features.PigTestosteroneDrop
 import dev.mayaqq.estrogen.features.boobs.ServerSideBoobHandling
 import dev.mayaqq.estrogen.features.extra.BoobPeople
 import dev.mayaqq.estrogen.features.minigame.Minigame
@@ -103,6 +104,7 @@ object Estrogen : Logger by LoggerFactory.getLogger(MOD_NAME) {
             BoobPeople,
             Minigame,
             ThighHighStyleLootFunction,
+            PigTestosteroneDrop,
             UwuCurseEnchantmentEvents
         ).forEach(MainBus::subscribe)
     }

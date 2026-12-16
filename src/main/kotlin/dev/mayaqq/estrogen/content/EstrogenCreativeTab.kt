@@ -70,6 +70,7 @@ object EstrogenCreativeTab : Registrar<CreativeModeTab> by Registrar(MOD_ID, Reg
             acceptWithCount(HorseUrineBottle)
             acceptWithCount(Syringe)
             acceptWithCount(Syringe.get().getFullStack())
+            acceptWithCount(Syringe.get().getFullStack(TestosteroneMixture.source))
             acceptWithCount(EstrogenPatch.get().getFullStack())
             acceptWithCount(EstrogenPatch)
             acceptWithCount(ThighHighs)
@@ -87,7 +88,14 @@ object EstrogenCreativeTab : Registrar<CreativeModeTab> by Registrar(MOD_ID, Reg
             acceptWithCount(MothBed)
             acceptWithCount(QuiltedMothBed)
             acceptWithCount(MothSpawnEgg)
+            acceptWithCount(potion(Items.POTION, EstrogenPotions.EstrogenPotion))
+            acceptWithCount(potion(Items.SPLASH_POTION, EstrogenPotions.EstrogenPotion))
+            acceptWithCount(potion(Items.LINGERING_POTION, EstrogenPotions.EstrogenPotion))
             acceptWithCount(tippedArrow(EstrogenPotions.EstrogenPotion))
+            acceptWithCount(potion(Items.POTION, EstrogenPotions.TestosteronePotion))
+            acceptWithCount(potion(Items.SPLASH_POTION, EstrogenPotions.TestosteronePotion))
+            acceptWithCount(potion(Items.LINGERING_POTION, EstrogenPotions.TestosteronePotion))
+            acceptWithCount(tippedArrow(EstrogenPotions.TestosteronePotion))
             acceptWithCount(MoltenSlime.bucket)
             acceptWithCount(TestosteroneMixture.bucket)
             acceptWithCount(LiquidEstrogen.bucket)
@@ -105,5 +113,7 @@ private fun <T : ItemLike> CreativeModeTab.Output.acceptWithCount(holder: Regist
 private fun CreativeModeTab.Output.acceptWithCount(stack: ItemStack) = accept(stack.apply { count = 1 })
 
 private fun CreativeModeTab.Output.acceptWithCount(item: Item) = acceptWithCount(item.defaultInstance)
+
+private fun potion(container: Item, potion: RegistryEntry<Potion>): ItemStack = PotionContents.createItemStack(container, potion.holder).apply { count = 1 }
 
 private fun tippedArrow(potion: RegistryEntry<Potion>): ItemStack = PotionContents.createItemStack(Items.TIPPED_ARROW, potion.holder).apply { count = 1 }

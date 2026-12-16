@@ -236,6 +236,29 @@ object EstrogenBlocks : Registrar<Block> by Registrar(MOD_ID, Registries.BLOCK) 
         renderType = BlockRenderType.CUTOUT
     }
 
+    val TestosteroneMixtureCauldron: RegistryEntry<LayeredCauldronBlock> = block(
+        "testosterone_mixture_cauldron", { properties -> LayeredCauldronBlock(
+            Biome.Precipitation.NONE,
+            CauldronInteractions.TESTOSTERONE_MIXTURE,
+            properties
+        ) }) {
+        initialPropertiesFrom(Blocks::CAULDRON)
+        properties {}
+        renderType = BlockRenderType.CUTOUT
+        colorProvider { _, _, _, _, tint -> if (tint == 0) EstrogenColors.TESTOSTERONE_MIXTURE else White }
+    }
+
+    val GenderFluidCauldron: RegistryEntry<LayeredCauldronBlock> = block(
+        "gender_fluid_cauldron", { properties -> LayeredCauldronBlock(
+            Biome.Precipitation.NONE,
+            CauldronInteractions.GENDER_FLUID,
+            properties
+        ) }) {
+        initialPropertiesFrom(Blocks::CAULDRON)
+        properties {}
+        renderType = BlockRenderType.CUTOUT
+    }
+
     val Memorial: RegistryEntry<MemorialBlock> = block("memorial", ::MemorialBlock) {
         initialPropertiesFrom(Blocks::REINFORCED_DEEPSLATE)
         properties {

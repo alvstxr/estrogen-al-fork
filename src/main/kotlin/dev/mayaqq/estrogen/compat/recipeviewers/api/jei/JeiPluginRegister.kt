@@ -9,11 +9,14 @@ import dev.mayaqq.estrogen.client.content.textures.RecipeTextures
 import dev.mayaqq.estrogen.compat.recipeviewers.api.*
 import dev.mayaqq.estrogen.utils.exceptions.EmptyTagException
 import mezz.jei.api.IModPlugin
+import mezz.jei.api.constants.RecipeTypes
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IIngredientAcceptor
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.drawable.IDrawable
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter
+import mezz.jei.api.ingredients.subtypes.UidContext
 import mezz.jei.api.recipe.IFocusGroup
 import mezz.jei.api.recipe.RecipeIngredientRole
 import mezz.jei.api.recipe.RecipeType
@@ -21,6 +24,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory
 import mezz.jei.api.registration.IRecipeCatalystRegistration
 import mezz.jei.api.registration.IRecipeCategoryRegistration
 import mezz.jei.api.registration.IRecipeRegistration
+import mezz.jei.api.registration.ISubtypeRegistration
 import mezz.jei.api.runtime.IJeiRuntime
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -28,6 +32,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeHolder
 import net.minecraft.world.level.material.Fluid
@@ -59,9 +64,26 @@ object JeiPluginRegister {
             object : IModPlugin {
                 override fun getPluginUid(): ResourceLocation = identifier(commonPlugin.modid, "jei_plugin")
 
+                override fun registerItemSubtypes(registration: ISubtypeRegistration) {
+                    commonPlugin.plugin.itemSubtypes.forEach { (item, resolver) ->
+                        registration.registerSubtypeInterpreter(item, object : ISubtypeInterpreter<ItemStack> {
+                            override fun getSubtypeData(ingredient: ItemStack, context: UidContext): Any? =
+                                resolver(ingredient)
+
+                            override fun getLegacyStringSubtypeInfo(ingredient: ItemStack, context: UidContext): String =
+                                resolver(ingredient) ?: ""
+                        })
+                    }
+                }
+
                 override fun registerRecipeCatalysts(reg: IRecipeCatalystRegistration) {
                     commonPlugin.plugin.recipes.filter { it.info.workstation != null }.forEach { recipe ->
                         reg.addRecipeCatalysts(recipeTypes[recipe.info.type]!!, recipe.info.workstation!!)
+                    }
+                    commonPlugin.plugin.pseudoRecipes?.forEach { pseudoRecipe ->
+                        if (!pseudoRecipe.display.isEmpty) {
+                            reg.addRecipeCatalyst(pseudoRecipe.display, pseudoRecipeTypes[pseudoRecipe]!!)
+                        }
                     }
                 }
 
@@ -203,6 +225,14 @@ object JeiPluginRegister {
                             }
                             registry.addRecipes(type, list)
                         }
+
+                    if (commonPlugin.plugin.brewingRecipes.isNotEmpty()) {
+                        val factory = registry.vanillaRecipeFactory
+                        val brewing = commonPlugin.plugin.brewingRecipes.map {
+                            factory.createBrewingRecipe(it.ingredients, it.inputs, it.output, it.id)
+                        }
+                        registry.addRecipes(RecipeTypes.BREWING, brewing)
+                    }
 
                     // Hiding
                     commonPlugin.plugin.removedItems.forEach {

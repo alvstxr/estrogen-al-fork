@@ -15,6 +15,7 @@ import dev.mayaqq.estrogen.id
 import invoke.kitty.kritter.utils.color.MinecraftColors
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.AbstractCauldronBlock
@@ -29,6 +30,15 @@ class CauldronInteractionPseudoRecipe(data: CIPRData) : CRVPseudoRecipe<CIPRData
         addTexture(RecipeTextures.JEI_ARROW, 152 - 42 - 4, 32)
         addSlot(inputs[0], 7, 28, Role.INPUT)
         addSlot(outputs[0], 152, 28, Role.OUTPUT)
+        if (data.heatCatalyst != null) {
+            addSlot(CRVIngredient.of(data.heatCatalyst), 37, 49, Role.CATALYST)
+            addDrawable(0, 0) { graphics, _, _, _, _, _ ->
+                val heatText = Text.translatable("estrogen.recipe.cauldron_interaction.heat_label") {
+                    color = MinecraftColors.Gray
+                }
+                graphics.drawString(McFont, heatText, 7, 54, 0xFFFFFF, false)
+            }
+        }
         var block = data.cauldron.defaultBlockState()
         if (data.cauldron is LayeredCauldronBlock) {
             block = block.setValue(LayeredCauldronBlock.LEVEL, 3)
@@ -50,12 +60,31 @@ class CauldronInteractionPseudoRecipe(data: CIPRData) : CRVPseudoRecipe<CIPRData
     }
 
     override val inputs: List<CRVIngredient>
-        get() = listOf(CRVIngredient.of(Ingredient.of(data.item)))
+        get() = listOf(CRVIngredient.of(data.item))
     override val outputs: List<CRVIngredient>
-        get() = listOf(CRVIngredient.of(data.interaction.expectedOutput))
-    override val catalysts: List<CRVIngredient> get() = listOf(CRVIngredient.of(Ingredient.of(Items.CAULDRON)))
+        get() = listOf(CRVIngredient.of(data.expectedOutput))
+    override val catalysts: List<CRVIngredient>
+        get() = buildList {
+            add(CRVIngredient.of(Ingredient.of(Items.CAULDRON)))
+            if (data.heatCatalyst != null) {
+                add(CRVIngredient.of(data.heatCatalyst))
+            }
+        }
 
-    override fun getId(): ResourceLocation = id("${data.item.descriptionId.split(".").last()}_to_${data.cauldron.descriptionId.split(".").last()}_cauldron_interaction")
+    override fun getId(): ResourceLocation = data.customId
+        ?: id("${data.item.item.descriptionId.split(".").last()}_to_${data.cauldron.descriptionId.split(".").last()}_cauldron_interaction")
 }
 
-class CIPRData(val item: Item, val interaction: RichCauldronInteraction, val cauldron: AbstractCauldronBlock) : RecipeData
+class CIPRData(
+    val item: ItemStack,
+    val expectedOutput: ItemStack,
+    val cauldron: AbstractCauldronBlock,
+    val heatCatalyst: Ingredient? = null,
+    val customId: ResourceLocation? = null
+) : RecipeData {
+    constructor(item: Item, interaction: RichCauldronInteraction, cauldron: AbstractCauldronBlock) : this(
+        item.defaultInstance,
+        interaction.expectedOutput,
+        cauldron
+    )
+}
